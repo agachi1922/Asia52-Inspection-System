@@ -2,370 +2,656 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>3D CAD Viewer - Blue Fade Theme Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3D CAD Viewer - ASIA 52 Inspection System</title>
     <link rel="stylesheet" href="style.css">
     
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
-    <!-- INJEKSI CSS: BUG MERAH DIPERBAIKI & TUNE POSITION JOYSTICK MODE -->
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
 
-        body { margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; background-color: #f8fafc; color: #0f172a; overflow-x: hidden; }
+        :root {
+            --bg-main: #f4f7fb;
+            --bg-sidebar: rgba(255, 255, 255, 0.94);
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --border-color: #e2e8f0;
+            --border-hover: #38bdf8;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --active-bg: #e0f2fe;
+            --active-text: #0284c7;
+            --hover-bg: #f1f5f9;
+            --badge-bg: #f1f5f9;
+            --badge-text: #475569;
+            --input-bg: #ffffff;
+            --shadow-xs: 0 2px 6px rgba(15, 23, 42, 0.03);
+            --shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.05);
+            --shadow-hover: 0 12px 26px rgba(2, 132, 199, 0.12);
+        }
+
+        body.dark-mode {
+            --bg-main: #07111c;
+            --bg-sidebar: rgba(11, 24, 39, 0.96);
+            --bg-card: #0f2136;
+            --bg-subtle: #142a44;
+            --border-color: #1e3a57;
+            --border-hover: #38bdf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --active-bg: rgba(56, 189, 248, 0.16);
+            --active-text: #38bdf8;
+            --hover-bg: #152c47;
+            --badge-bg: #1b3654;
+            --badge-text: #cbd5e1;
+            --input-bg: #0f2136;
+            --shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.25);
+            --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.35);
+            --shadow-hover: 0 14px 32px rgba(2, 132, 199, 0.2);
+        }
+
+        * { box-sizing: border-box !important; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100vw !important;
+            overflow-x: hidden !important;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
 
         /* =================================================================
-           LANDING PAGE (HALAMAN AWAL) - TEMA BIRU FADE
+           LANDING PAGE
            ================================================================= */
-        #page-landing { 
-            min-height: 100vh; 
-            background: linear-gradient(135deg, #e0f2fe 0%, #7dd3fc 100%); 
-            padding-bottom: 50px; 
+        #page-landing {
+            width: 100% !important;
+            max-width: 100vw !important;
+            min-height: 100vh;
+            overflow-x: hidden !important;
+            touch-action: pan-y;
+            background:
+                radial-gradient(circle at 85% 8%, rgba(56, 189, 248, 0.10), transparent 36%),
+                radial-gradient(circle at 12% 92%, rgba(37, 99, 235, 0.08), transparent 40%),
+                var(--bg-main);
         }
-        
-        .landing-header { 
-            display: flex; align-items: center; padding: 15px 30px; 
-            background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 4px 10px rgba(0,0,0,0.02); 
+
+        .landing-layout { display: flex !important; flex-direction: row !important; align-items: stretch !important; min-height: 100vh !important; width: 100% !important; max-width: 100vw !important; overflow-x: hidden !important; }
+
+        .sidebar {
+            width: 236px; background: var(--bg-sidebar); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border-right: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between;
+            padding: 18px 12px; position: sticky; top: 0; height: 100vh; flex-shrink: 0;
+            transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease; z-index: 50; box-shadow: var(--shadow-soft);
         }
-        
-        .logo-box { background: linear-gradient(135deg, #0ea5e9, #2563eb); padding: 8px 14px; border-radius: 8px; font-weight: 800; font-size: 1.1rem; margin-right: 15px; color: white; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3); }
-        .logo-text { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; color: #0f172a; }
-        
-        .landing-content { padding: 30px 20px; max-width: 1200px; margin: 0 auto; }
-        .landing-title, .landing-content h3 { display: none !important; }
-        
-        input[type="text"] { 
-            background: rgba(255, 255, 255, 0.7) !important; color: #0f172a !important; 
-            border: 1px solid rgba(255,255,255,0.6) !important; border-radius: 12px !important; 
-            box-sizing: border-box; padding: 14px 18px !important; font-size: 0.95rem !important; 
-            transition: all 0.3s ease !important; box-shadow: 0 4px 10px rgba(0,0,0,0.03) !important; 
-            backdrop-filter: blur(10px); margin-top: 10px !important; 
-        }
-        input[type="text"]:focus { border-color: #38bdf8 !important; outline: none !important; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.3) !important; background: #ffffff !important; }
-        input[type="text"]::placeholder { color: #64748b !important; }
-        
-        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
-        
-        .product-item { 
-            background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 12px; padding: 12px 18px; 
-            display: flex; justify-content: space-between; align-items: center; 
-            gap: 15px; transition: all 0.2s; box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.1); 
-        }
-        .product-item:hover { transform: translateY(-3px); background: #ffffff; border-color: #38bdf8; box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.2); }
-        
-        .product-item h4 { margin: 0; font-size: 0.95rem; color: #0f172a; font-weight: 700; flex: 1; text-align: left; line-height: 1.3; }
-        
-        .btn-open { 
-            flex-shrink: 0; width: 85px !important; padding: 8px 0 !important; text-align: center;
-            background: linear-gradient(135deg, #3b82f6, #60a5fa); color: white; border: none; 
-            border-radius: 8px; font-weight: 600; font-size: 0.85rem; 
-            cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2); 
-        }
-        .btn-open:hover { background: linear-gradient(135deg, #2563eb, #3b82f6); box-shadow: 0 6px 10px rgba(59, 130, 246, 0.3); transform: translateY(-1px); }
+        .sidebar.collapsed { width: 58px; padding: 16px 8px; }
+        .sidebar-top { display: flex; flex-direction: column; gap: 20px; }
+        .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 2px; }
+        .brand-left { display: flex; align-items: center; gap: 10px; overflow: hidden; cursor: pointer; }
+        .logo-icon { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.84rem; letter-spacing: -0.4px; box-shadow: 0 5px 14px rgba(37, 99, 235, 0.30); }
+        .brand-text-wrap { display: flex; flex-direction: column; overflow: hidden; }
+        .brand-name { font-size: 0.98rem; font-weight: 800; color: var(--text-primary); white-space: nowrap; letter-spacing: -0.4px; line-height: 1.15; }
+        .brand-sub { font-size: 0.66rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+        .btn-collapse { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        .sidebar.collapsed .brand-text-wrap, .sidebar.collapsed .nav-section-label, .sidebar.collapsed .nav-text,
+        .sidebar.collapsed .nav-badge, .sidebar.collapsed .mode-text, .sidebar.collapsed .switch-wrap, .sidebar.collapsed .btn-collapse { display: none; }
+        .sidebar.collapsed .brand-row { justify-content: center; }
+
+        .nav-section-label { font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); padding: 0 8px 4px 8px; }
+        .nav-menu { display: flex; flex-direction: column; gap: 5px; }
+        .nav-item { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 10px; border-radius: 11px; border: none; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; width: 100%; text-align: left; }
+        .nav-item:hover { background: var(--hover-bg); color: var(--text-primary); }
+        .nav-item.active { background: var(--active-bg); color: var(--active-text); font-weight: 700; }
+        .nav-item.active::before { content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 0 4px 4px 0; background: #0ea5e9; }
+        .nav-item-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
+        .nav-icon { width: 19px; height: 19px; flex-shrink: 0; }
+        .nav-text { white-space: nowrap; }
+        .nav-badge { font-size: 0.68rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; background: var(--badge-bg); color: var(--badge-text); padding: 2px 6px; border-radius: 6px; }
+        .nav-item.active .nav-badge { background: rgba(2, 132, 199, 0.14); color: var(--active-text); }
+        body.dark-mode .nav-item.active .nav-badge { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+        .sidebar.collapsed .nav-item { justify-content: center; padding: 10px 0; }
+        .sidebar.collapsed .nav-item.active::before { left: 0; }
+
+        .sidebar-bottom { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px; }
+        .mode-row { display: flex; align-items: center; justify-content: space-between; padding: 8px; border-radius: 10px; cursor: pointer; color: var(--text-secondary); font-size: 0.82rem; font-weight: 600; }
+        .mode-left { display: flex; align-items: center; gap: 9px; }
+        .sidebar.collapsed .mode-row { justify-content: center; padding: 8px 0; }
+        .switch-wrap { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+        .switch-wrap input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background-color: #cbd5e1; border-radius: 999px; transition: 0.25s; cursor: pointer; }
+        .slider::before { content: ""; position: absolute; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: #ffffff; border-radius: 50%; transition: 0.25s; }
+        .switch-wrap input:checked + .slider { background-color: #0ea5e9; }
+        .switch-wrap input:checked + .slider::before { transform: translateX(16px); }
+        .btn-sidebar-action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-subtle); color: var(--text-secondary); font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+        .sidebar.collapsed .btn-sidebar-action span { display: none; }
+
+        .main-content { flex: 1 1 0% !important; min-width: 0 !important; max-width: 100% !important; overflow-x: hidden !important; padding: 18px 14px 56px 14px; }
+        .main-header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; width: 100%; }
+        .heading-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #0284c7; }
+        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
+        .page-heading { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary); }
+        .page-sub { margin: 0; font-size: 0.76rem; color: var(--text-secondary); font-weight: 500; }
+
+        .header-actions { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 100%; }
+        .search-wrap { position: relative; flex: 1 1 0%; min-width: 0; }
+        .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); pointer-events: none; }
+        #search-input { width: 100% !important; min-width: 0 !important; background: var(--input-bg) !important; color: var(--text-primary) !important; border: 1px solid var(--border-color) !important; border-radius: 12px !important; padding: 10px 12px 10px 34px !important; font-size: 0.84rem !important; font-weight: 500 !important; margin: 0 !important; box-shadow: var(--shadow-xs) !important; }
+        #search-input:focus { border-color: #0ea5e9 !important; box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14) !important; outline: none !important; }
+        #search-input::placeholder { color: var(--text-muted) !important; }
+
+        .btn-add-product { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 40px; padding: 0 13px; border-radius: 12px; border: none; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #ffffff; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28); }
+        .btn-add-product:active { transform: scale(0.95); }
+
+        .stats-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; width: 100%; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 13px; padding: 10px; min-width: 0; overflow: hidden; box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: 2px; }
+        .stat-label { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stat-value { font-size: 0.96rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .stat-value.accent { color: #0284c7; }
+
+        .product-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important; gap: 10px !important; width: 100% !important; max-width: 100% !important; }
+        .product-item { background: var(--bg-card) !important; border: 1px solid var(--border-color) !important; border-radius: 14px !important; padding: 10px 11px !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; overflow: hidden !important; margin: 0 !important; box-shadow: var(--shadow-xs) !important; transition: border-color 0.2s ease, box-shadow 0.2s ease !important; }
+        .product-item:hover { border-color: var(--border-hover) !important; box-shadow: var(--shadow-hover) !important; }
+
+        .item-thumb { width: 48px; height: 48px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%); color: #64748b; border: 1px solid var(--border-color); overflow: hidden; padding: 2px; position: relative; }
+        body.dark-mode .item-thumb { background: radial-gradient(circle at center, #1b3654 0%, #0b1929 100%); color: #94a3b8; }
+        .item-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; animation: thumbFadeIn 0.25s ease-out; }
+        @keyframes thumbFadeIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+
+        .item-meta { flex: 1 1 0% !important; min-width: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; text-align: left !important; }
+        .item-cat { display: inline-block !important; font-size: 0.6rem !important; font-weight: 800 !important; text-transform: uppercase !important; letter-spacing: 0.4px !important; color: #0284c7 !important; background: #e0f2fe !important; padding: 2px 6px !important; border-radius: 5px !important; margin-bottom: 3px !important; }
+        .product-item[data-cat="botol"] .item-cat { color: #0e7490 !important; background: #cffafe !important; }
+        .product-item[data-cat="tutup"] .item-cat { color: #c2410c !important; background: #ffedd5 !important; }
+        .product-item[data-cat="lainnya"] .item-cat { color: #6d28d9 !important; background: #ede9fe !important; }
+        body.dark-mode .item-cat { color: #7dd3fc !important; background: rgba(14, 165, 233, 0.16) !important; }
+        body.dark-mode .product-item[data-cat="botol"] .item-cat { color: #67e8f9 !important; background: rgba(6, 182, 212, 0.16) !important; }
+        body.dark-mode .product-item[data-cat="tutup"] .item-cat { color: #fdba74 !important; background: rgba(249, 115, 22, 0.16) !important; }
+        body.dark-mode .product-item[data-cat="lainnya"] .item-cat { color: #c4b5fd !important; background: rgba(139, 92, 246, 0.18) !important; }
+
+        .product-item h4 { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; font-size: 0.84rem !important; font-weight: 700 !important; line-height: 1.28 !important; color: var(--text-primary) !important; text-align: left !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+        .item-file { display: block; width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .card-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .btn-open { position: static !important; flex: 0 0 auto !important; width: auto !important; min-width: 54px !important; max-width: 72px !important; height: 32px !important; padding: 0 11px !important; margin: 0 !important; background: linear-gradient(135deg, #0ea5e9, #2563eb) !important; color: #ffffff !important; border: none !important; border-radius: 9px !important; font-weight: 700 !important; font-size: 0.74rem !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important; }
+        .btn-open:active { transform: scale(0.94) !important; }
+        .btn-delete-custom { width: 28px; height: 32px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.25); background: rgba(239, 68, 68, 0.08); color: #ef4444; font-size: 15px; font-weight: 800; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; flex-shrink: 0; }
+        .btn-delete-custom:hover { background: #ef4444; color: #ffffff; }
+        #empty-state { display: none; text-align: center; padding: 40px 16px; color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; }
+
+        /* MODAL TAMBAH PRODUK */
+        .modal-overlay { position: fixed; inset: 0; z-index: 999; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
+        .modal-overlay.show { display: flex; }
+        .modal-box { width: 100%; max-width: 400px; background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 20px; padding: 22px 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28); }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .modal-title { margin: 0; font-size: 1.08rem; font-weight: 800; }
+        .btn-close-modal { width: 30px; height: 30px; border-radius: 9px; border: none; background: var(--hover-bg); color: var(--text-secondary); font-size: 18px; font-weight: 700; cursor: pointer; }
+        .form-group { margin-bottom: 13px; }
+        .form-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 5px; }
+        .form-control { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-main); color: var(--text-primary); font-family: inherit; font-size: 0.86rem; font-weight: 500; outline: none; }
+        .form-control:focus { border-color: #0ea5e9; }
+        .form-hint { margin: 5px 0 0 0; font-size: 0.7rem; color: var(--text-secondary); line-height: 1.4; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+        .btn-cancel { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .btn-save { padding: 9px 16px; border-radius: 10px; border: none; background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #ffffff; font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 
         /* =================================================================
-           DASHBOARD 3D VIEWER: UI NAVBAR BIRU FADE 
+           TAMPILAN DALAM 3D VIEWER - PRO CAD STUDIO (ZERO OVERLAP)
            ================================================================= */
-        #page-dashboard { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; background: radial-gradient(circle at center, #f8fafc 0%, #e2e8f0 100%); z-index: 100; overflow: hidden; }
-        #loading-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #ffffff; color: #2563eb; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 9999; }
-        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        #page-dashboard {
+            position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+            display: none;
+            background-color: #eef3f8;
+            background-image:
+                radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.96) 0%, rgba(226, 232, 240, 0.88) 100%),
+                radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px;
+            z-index: 100; overflow: hidden !important;
+        }
+        #loading-overlay {
+            position: absolute; inset: 0; background: rgba(255, 255, 255, 0.96); color: #0284c7;
+            font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 9999;
+        }
+        #ui-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
         .interactive { pointer-events: auto; }
+        #ui-layer::before { display: none !important; }
 
-        #ui-layer::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 60px;
-            background: linear-gradient(90deg, rgba(224, 242, 254, 0.95) 0%, rgba(240, 249, 255, 0.95) 100%);
-            border-bottom: 1px solid #bae6fd;
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03); z-index: 10; pointer-events: auto;
+        /* 1. TOP BAR RAMPING (1 BARIS) */
+        .viewer-topbar {
+            position: absolute !important;
+            top: 12px !important; left: 10px !important; right: 10px !important;
+            display: flex !important; align-items: center !important; justify-content: space-between !important;
+            gap: 6px !important; pointer-events: none; z-index: 40;
         }
-
-        /* 1. TOMBOL NAVIGASI KIRI ATAS */
-        .top-nav { position: absolute !important; top: 15px !important; left: 15px !important; height: auto !important; display: flex !important; align-items: center !important; gap: 8px !important; z-index: 20 !important; background: transparent !important; border: none !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
-        .btn-nav { 
-            height: 30px !important; padding: 0 14px !important; border-radius: 6px !important; font-weight: 600 !important; font-size: 12px !important; 
-            border: none !important; color: white !important; cursor: pointer !important; 
-            display: inline-flex !important; align-items: center !important; justify-content: center !important; transition: 0.2s !important; margin: 0 !important;
-            max-width: 120px !important; /* Mencegah tombol mengembang */
+        .top-nav, .top-right-group {
+            position: static !important;
+            background: rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important;
+            padding: 4px !important; border-radius: 13px !important;
+            border: 1px solid rgba(226, 232, 240, 0.95) !important;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07) !important;
+            display: flex !important; align-items: center !important; gap: 4px !important; margin: 0 !important;
         }
-        
-        /* ISOLASI WARNA: Mencegah bug kotak merah besar! Hanya menargetkan tombol nav */
-        .top-nav .bg-red { background: linear-gradient(135deg, #ef4444, #f87171) !important; box-shadow: 0 2px 5px rgba(239, 68, 68, 0.3) !important; }
-        .top-nav .bg-red:hover { background: linear-gradient(135deg, #dc2626, #ef4444) !important; transform: translateY(-1px); }
-        .top-nav .bg-blue { background: linear-gradient(135deg, #3b82f6, #60a5fa) !important; box-shadow: 0 2px 5px rgba(59, 130, 246, 0.3) !important; }
-        .top-nav .bg-blue:hover { background: linear-gradient(135deg, #2563eb, #3b82f6) !important; transform: translateY(-1px); }
-
-        /* 2. TOMBOL HIDE INFO & TOOLS */
-        .btn-toggle {
-            display: inline-flex !important; align-items: center !important; justify-content: center !important;
-            height: 30px !important; padding: 0 12px !important; border-radius: 6px !important;
-            font-size: 12px !important; font-weight: 600 !important; cursor: pointer !important;
-            background: linear-gradient(135deg, #64748b, #94a3b8) !important; color: white !important; margin: 0 !important;
-            border: none !important; transition: 0.2s !important; z-index: 30 !important;
-            box-shadow: 0 2px 5px rgba(100, 116, 139, 0.3) !important;
+        .btn-nav, .btn-top-pill {
+            height: 31px !important; padding: 0 9px !important; border-radius: 9px !important;
+            font-weight: 700 !important; font-size: 10.5px !important; border: none !important;
+            cursor: pointer !important; margin: 0 !important; white-space: nowrap !important;
+            transition: background 0.15s ease, color 0.15s ease !important;
         }
-        .btn-toggle:hover { background: linear-gradient(135deg, #475569, #64748b) !important; transform: translateY(-1px); }
-        .right-toggle { position: absolute !important; top: 15px !important; right: 15px !important; } 
-        .left-toggle { position: absolute !important; bottom: 20px !important; left: 15px !important; top: auto !important; } 
+        .top-nav .bg-red { background: #fef2f2 !important; color: #dc2626 !important; }
+        .top-nav .bg-blue { background: #f1f5f9 !important; color: #334155 !important; }
+        .top-nav .bg-info { background: #e0f2fe !important; color: #0284c7 !important; }
+        .btn-top-pill { background: #f1f5f9 !important; color: #475569 !important; }
+        .btn-top-pill.active-pill { background: #e0f2fe !important; color: #0284c7 !important; }
 
-        /* 3. PANEL ALAT KANAN -> FLEKSIBEL HORIZONTAL */
+        /* 2. PANEL TOOLS -> BOTTOM SHEET RAMPING DI HP, FLOATING KANAN DI DESKTOP */
         #right-panel {
-            position: absolute !important; top: 15px !important; right: 105px !important; 
-            display: flex !important; flex-wrap: wrap !important; justify-content: flex-end !important; align-items: center !important; gap: 8px !important;
-            width: calc(100% - 250px) !important; height: auto !important; min-height: 30px !important;
-            background: transparent !important; border: none !important; box-shadow: none !important;
-            padding: 0 !important; margin: 0 !important; z-index: 20 !important; pointer-events: none !important;
+            position: absolute !important; top: 58px !important; right: 12px !important; left: auto !important;
+            width: 245px !important; max-width: calc(100vw - 24px) !important;
+            max-height: 75vh !important; overflow-y: auto !important;
+            background: rgba(255, 255, 255, 0.96) !important;
+            backdrop-filter: blur(22px) !important; -webkit-backdrop-filter: blur(22px) !important;
+            border: 1px solid rgba(226, 232, 240, 0.95) !important; border-radius: 18px !important;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14) !important;
+            display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 10px !important;
+            padding: 14px 15px !important; margin: 0 !important; z-index: 38 !important;
         }
-        #right-panel > * { pointer-events: auto !important; flex-shrink: 0 !important; }
-        #right-panel:not([style*="display: none"]):not([style*="display:none"]) { display: flex !important; }
-        #right-panel > hr, #right-panel > .dim-title:nth-of-type(2) { display: none !important; } 
+        #right-panel[style*="display: none"], #right-panel[style*="display:none"] { display: none !important; }
+        #right-panel > hr { border: none !important; border-top: 1px solid #e2e8f0 !important; margin: 0 !important; width: 100% !important; }
 
-        /* ================= KELOMPOK 1: WARNA BODY ================= */
-        #right-panel > .dim-title:nth-of-type(1) { display: inline-block !important; margin: 0 !important; font-size: 11px !important; font-weight: 700 !important; color: #0284c7 !important; text-transform: uppercase !important; }
-        input[type="color"]#color-picker { 
-            display: inline-block !important; width: 30px !important; height: 30px !important; border-radius: 6px !important; 
-            border: 1px solid #bae6fd !important; cursor: pointer !important; padding: 2px !important; background: #ffffff !important; margin: 0 !important; box-sizing: border-box !important;
-        }
-        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0 !important; }
-        input[type="color"]::-webkit-color-swatch { border: none !important; border-radius: 4px !important; }
-        #right-panel > .bg-gray { 
-            display: inline-flex !important; align-items: center !important; justify-content: center !important;
-            height: 30px !important; padding: 0 12px !important; border: 1px solid #bae6fd !important; 
-            border-radius: 6px !important; background: #ffffff !important; color: #0369a1 !important; 
-            font-size: 12px !important; font-weight: 600 !important; cursor: pointer !important; margin: 0 !important; transition: 0.2s !important; box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
-        }
-        #right-panel > .bg-gray:hover { background: #f0f9ff !important; color: #0c4a6e !important; border-color: #7dd3fc !important; }
+        .sheet-handle { display: none; width: 34px; height: 4px; border-radius: 99px; background: #cbd5e1; margin: 0 auto 2px auto; }
+        .dim-title { margin: 0 !important; font-size: 9.5px !important; font-weight: 800 !important; color: #64748b !important; text-transform: uppercase !important; letter-spacing: 0.7px !important; }
+        .tool-group { display: flex !important; align-items: center !important; gap: 8px !important; justify-content: space-between !important; }
+        .hex-pill { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #334155; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 5px 8px; border-radius: 8px; text-transform: uppercase; }
+        .swatch-row { display: flex; align-items: center; gap: 7px; }
+        .swatch-btn { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #ffffff; cursor: pointer; padding: 0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16); }
 
-        /* ================= KELOMPOK 2: TUTUP BOTOL ================= */
-        .toggle-cap-label {
-            display: inline-flex !important; align-items: center !important; justify-content: center !important;
-            height: 30px !important; margin: 0 !important; background: #ffffff !important; padding: 0 12px !important; 
-            border-radius: 6px !important; border: 1px solid #bae6fd !important; font-size: 12px !important; font-weight: 600 !important; 
-            color: #0369a1 !important; cursor: pointer !important; transition: 0.2s !important; box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
-        }
-        .toggle-cap-label:hover { background: #f0f9ff !important; border-color: #7dd3fc !important; }
-        .toggle-cap-label input { margin-right: 8px !important; width: 14px !important; height: 14px !important; cursor: pointer !important; }
+        /* Slider Opacity & Level Cairan */
+        .slider-section { display: flex; flex-direction: column; gap: 5px; }
+        .slider-header { display: flex; align-items: center; justify-content: space-between; }
+        .slider-val { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700; color: #0284c7; background: #e0f2fe; padding: 2px 6px; border-radius: 6px; }
+        .cad-range { width: 100%; accent-color: #0ea5e9; cursor: pointer; margin: 0; height: 6px; }
 
-        /* Pilihan Warna Tutup */
-        #cap-color-control { margin: 0 !important; padding: 0 !important; background: transparent !important; border: none !important; box-shadow: none !important; }
-        #cap-color-control[style*="display: block"], #cap-color-control[style*="display:block"] { display: inline-flex !important; flex-direction: row !important; align-items: center !important; gap: 8px !important; }
+        /* Tombol Simulasi Isi (Kosong / Air / Minyak) */
+        .liquid-section { display: flex; flex-direction: column; gap: 8px; }
+        .liquid-btn-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .liquid-btn {
+            height: 32px; border-radius: 9px; border: 1px solid #e2e8f0;
+            background: #f8fafc; color: #475569; font-family: inherit;
+            font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;
+        }
+        .liquid-btn.active { background: #e0f2fe; border-color: #38bdf8; color: #0284c7; }
+        .liquid-btn[data-liquid="minyak"].active { background: #fef3c7; border-color: #fbbf24; color: #b45309; }
+
+        input[type="color"]#color-picker { display: inline-block !important; width: 32px !important; height: 32px !important; border-radius: 9px !important; border: 2px solid #ffffff !important; cursor: pointer !important; padding: 0 !important; background: transparent !important; margin: 0 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important; }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0 !important; } input[type="color"]::-webkit-color-swatch { border: none !important; border-radius: 7px !important; }
+
+        #right-panel .bg-gray { height: 30px !important; padding: 0 11px !important; border: 1px solid #e2e8f0 !important; border-radius: 8px !important; background: #ffffff !important; color: #475569 !important; font-size: 11px !important; font-weight: 700 !important; cursor: pointer !important; margin: 0 !important; }
+        .cap-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .toggle-cap-label { display: inline-flex !important; align-items: center !important; height: 34px !important; margin: 0 !important; background: #f8fafc !important; padding: 0 12px !important; border-radius: 10px !important; border: 1px solid #e2e8f0 !important; font-size: 11.5px !important; font-weight: 700 !important; color: #1e293b !important; cursor: pointer !important; }
+        .toggle-cap-label input { margin-right: 7px !important; width: 15px !important; height: 15px !important; accent-color: #0ea5e9 !important; }
+
+        #cap-color-control { margin: 0 !important; padding: 0 !important; background: transparent !important; border: none !important; }
+        #cap-color-control[style*="display: flex"], #cap-color-control[style*="display: block"] { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; }
         #cap-color-control .dim-title { display: none !important; }
-        input[type="color"]#cap-color-picker { 
-            display: inline-block !important; width: 30px !important; height: 30px !important; padding: 2px !important; margin: 0 !important; 
-            border: 1px solid #bae6fd !important; border-radius: 6px !important; cursor: pointer !important; background: #ffffff !important; box-sizing: border-box !important;
-        }
-        
+        input[type="color"]#cap-color-picker { display: inline-block !important; width: 28px !important; height: 28px !important; padding: 0 !important; margin: 0 !important; border: 2px solid #ffffff !important; border-radius: 8px !important; cursor: pointer !important; background: transparent !important; }
         #cap-color-control > div { display: inline-flex !important; gap: 6px !important; margin: 0 !important; align-items: center !important; }
-        #cap-color-control .btn-sm { 
-            display: inline-block !important; width: 18px !important; height: 18px !important; border-radius: 50% !important; padding: 0 !important; margin: 0 !important; 
-            font-size: 0 !important; cursor: pointer !important; border: 1px solid rgba(0,0,0,0.1) !important; transition: 0.2s !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
-        }
-        #cap-color-control .btn-sm:hover { transform: scale(1.2); }
-        
-        /* ISOLASI WARNA: Mengunci warna ini hanya untuk titik bulat penutup botol */
-        #cap-color-control .bg-red { background: #ef4444 !important; } 
-        #cap-color-control .bg-blue { background: #3b82f6 !important; } 
-        #cap-color-control .bg-green { background: #10b981 !important; }
+        #cap-color-control .btn-sm { display: inline-block !important; width: 20px !important; height: 20px !important; border-radius: 50% !important; padding: 0 !important; margin: 0 !important; font-size: 0 !important; cursor: pointer !important; border: 2px solid #ffffff !important; box-shadow: 0 2px 5px rgba(0,0,0,0.14) !important; }
+        #cap-color-control .bg-red { background: #ef4444 !important; } #cap-color-control .bg-blue { background: #3b82f6 !important; } #cap-color-control .bg-green { background: #10b981 !important; }
 
-        /* ================= KELOMPOK 3: TWEAK POSITION BUTTON ================= */
         #btn-show-manual-tuner {
             display: inline-flex !important; align-items: center !important; justify-content: center !important;
-            height: 30px !important; padding: 0 14px !important; margin: 0 !important; 
-            background: linear-gradient(135deg, #0ea5e9, #38bdf8) !important; 
-            border: none !important; color: #ffffff !important; font-weight: 600 !important; font-size: 11px !important; 
-            border-radius: 6px !important; cursor: pointer !important; transition: 0.2s !important; width: auto !important; box-shadow: 0 2px 5px rgba(14, 165, 233, 0.3) !important;
-        }
-        #btn-show-manual-tuner:hover { background: linear-gradient(135deg, #0284c7, #0ea5e9) !important; box-shadow: 0 4px 8px rgba(14, 165, 233, 0.4) !important; transform: translateY(-1px); }
-
-        /* =================================================================
-           TWEAK POSITION JOYSTICK MODE (SEDERHANA, MUNGIL, ELEGAN)
-           ================================================================= */
-        /* Kotak Panel Utama */
-        div[style*="background-color: rgb(52, 73, 94)"], 
-        div[style*="background-color: #2c3e50"], 
-        div[style*="background-color: #34495e"] {
-            transform: none !important; 
-            background: rgba(255, 255, 255, 0.95) !important;
-            backdrop-filter: blur(15px) !important; -webkit-backdrop-filter: blur(15px) !important;
-            border: 1px solid #bae6fd !important;
-            border-radius: 20px !important;
-            box-shadow: 0 15px 35px rgba(14, 165, 233, 0.15) !important;
-            padding: 15px !important;
-            margin: 0 auto !important;
-            bottom: 25px !important; 
-            width: max-content !important;
-            min-width: 240px !important;
+            height: 36px !important; padding: 0 14px !important; margin: 0 !important; width: 100% !important;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
+            border: none !important; color: #ffffff !important; font-weight: 700 !important; font-size: 12px !important;
+            border-radius: 11px !important; cursor: pointer !important; white-space: nowrap !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
         }
 
-        /* Mengubah Teks di dalam kotak menjadi gelap agar sesuai tema Light */
-        div[style*="background-color: rgb(52, 73, 94)"] *, 
-        div[style*="background-color: #2c3e50"] * {
-            color: #0f172a !important; font-family: 'Inter', sans-serif !important; font-weight: 700 !important;
-        }
-
-        /* TOMBOL PANAH (Gaya Joystick / Controller) */
-        div[style*="background-color: rgb(52, 73, 94)"] button, 
-        div[style*="background-color: #2c3e50"] button {
-            background: linear-gradient(135deg, #ffffff, #f1f5f9) !important;
-            border: 1px solid #cbd5e1 !important;
-            color: #334155 !important;
-            border-radius: 10px !important; /* Kotak squircle modern */
-            width: 40px !important; height: 40px !important; min-width: 40px !important;
-            padding: 0 !important; margin: 4px !important;
-            font-size: 16px !important; font-weight: 800 !important;
-            display: inline-flex !important; align-items: center !important; justify-content: center !important;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.06), inset 0 -2px 4px rgba(0,0,0,0.04) !important;
-            transition: all 0.1s !important; cursor: pointer !important;
-        }
-
-        /* Efek ditekan (membal taktil) */
-        div[style*="background-color: rgb(52, 73, 94)"] button:active, 
-        div[style*="background-color: #2c3e50"] button:active {
-            transform: scale(0.92) !important;
-            box-shadow: inset 0 3px 6px rgba(0,0,0,0.1) !important;
-            background: #e2e8f0 !important;
-        }
-
-        /* 4. INFO PRODUK & DIMENSI (HUD Kapsul Melayang) */
+        /* 3. PANEL INFO BAWAH */
         #left-panel {
-            position: absolute !important; bottom: 20px !important; left: 50% !important; transform: translateX(-50%) !important;
-            background: rgba(255, 255, 255, 0.95) !important; backdrop-filter: blur(10px) !important; -webkit-backdrop-filter: blur(10px) !important;
-            border: 1px solid #bae6fd !important; border-radius: 30px !important;
-            padding: 8px 25px !important; flex-direction: row !important; align-items: center !important; gap: 15px !important;
-            width: max-content !important; top: auto !important; box-shadow: 0 8px 25px rgba(56,189,248,0.1) !important; z-index: 15 !important;
+            position: absolute !important; bottom: 14px !important; left: 12px !important; right: 12px !important;
+            margin: 0 auto !important; transform: none !important;
+            width: auto !important; max-width: 440px !important;
+            background: rgba(255, 255, 255, 0.92) !important; backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important;
+            border: 1px solid rgba(226, 232, 240, 0.95) !important; border-radius: 16px !important;
+            padding: 10px 14px !important;
+            display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important;
+            top: auto !important; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.09) !important; z-index: 25 !important;
         }
-        #left-panel:not([style*="display: none"]):not([style*="display:none"]) { display: flex !important; }
-        #left-panel h4, #left-panel .dim-title, #left-panel hr { display: none !important; } 
-        
-        #ui-model-name { font-size: 13px !important; font-weight: 700 !important; color: #0284c7 !important; margin: 0 !important; white-space: nowrap !important; }
-        #ui-model-file { font-size: 11px !important; color: #64748b !important; border-right: 1px solid #cbd5e1 !important; padding-right: 15px !important; margin: 0 !important; white-space: nowrap !important; }
-        #main-dims { font-family: monospace !important; font-size: 13px !important; font-weight: 700 !important; color: #1e293b !important; margin: 0 !important; display: flex !important; gap: 12px !important; background: transparent !important; border: none !important; padding: 0 !important; white-space: nowrap !important; }
+        #left-panel[style*="display: none"], #left-panel[style*="display:none"] { display: none !important; }
+        #left-panel h4, #left-panel .dim-title, #left-panel hr { display: none !important; }
+        .info-top-row { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; max-width: 100%; }
+        #ui-model-name { font-size: 13px !important; font-weight: 800 !important; color: #0f172a !important; margin: 0 !important; }
+        #ui-model-file { font-family: 'JetBrains Mono', monospace !important; font-size: 10px !important; color: #64748b !important; background: #f1f5f9 !important; padding: 2px 7px !important; border-radius: 6px !important; margin: 0 !important; font-weight: 600 !important; border: none !important; }
+        #main-dims { font-family: 'JetBrains Mono', monospace !important; font-size: 11.5px !important; font-weight: 700 !important; color: #0284c7 !important; margin: 0 !important; display: flex !important; align-items: center !important; flex-wrap: wrap !important; justify-content: center !important; gap: 6px !important; background: transparent !important; border: none !important; padding: 0 !important; }
 
-        /* ================================================================= */
-        #canvas-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
-        #labels-container { width: 100%; height: 100%; position: absolute; top: 0; left: 0; pointer-events: none; z-index: 5; }
-        .cad-label { position: absolute; transform: translate(-50%, -50%); font-family: 'Inter', system-ui, sans-serif; font-size: 11px; font-weight: 700; text-shadow: 0px 1px 3px rgba(255,255,255,0.9), 0px 0px 2px rgba(255,255,255,0.8); pointer-events: none; }
-        .cad-label span { color: #1e293b !important; }
+        /* 4. LABEL DIMENSI 3D */
+        #canvas-container { width: 100%; height: 100%; position: absolute; inset: 0; z-index: 1; }
+        #labels-container { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+        .cad-label {
+            position: absolute; transform: translate(-50%, -50%);
+            font-family: 'Inter', system-ui, sans-serif; font-size: 9px; font-weight: 800;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            padding: 3px 6px; border-radius: 6px;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-left: 3px solid #0284c7;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            pointer-events: none; white-space: nowrap; line-height: 1.1;
+        }
+        .cad-label span { color: #0f172a !important; font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-left: 2px; }
 
-        /* SOLUSI MOBILE */
-        @media (max-width: 950px) {
-            #ui-layer::before { height: 110px !important; } 
-            .top-nav { top: 15px !important; left: 50% !important; transform: translateX(-50%); width: max-content !important; gap: 6px !important; }
-            .right-toggle { top: 15px !important; right: 10px !important; padding: 0 8px !important; } 
-            
-            #right-panel { top: 60px !important; left: 10px !important; right: 10px !important; width: auto !important; justify-content: center !important; gap: 6px !important; padding-bottom: 5px !important; }
-            
-            #left-panel { bottom: 20px !important; flex-direction: column !important; border-radius: 12px !important; padding: 10px 15px !important; gap: 6px !important; }
-            .left-toggle { bottom: 20px !important; left: 10px !important; padding: 0 8px !important; } 
-            #ui-model-file { border: none !important; padding: 0 !important; }
+        @media (max-width: 680px) {
+            .product-grid { grid-template-columns: minmax(0, 1fr) !important; }
+            .main-content { padding: 14px 10px 54px 10px; }
+            .btn-add-product span { display: none; }
+            .btn-add-product { width: 40px; padding: 0; }
+        }
+
+        @media (max-width: 900px) {
+            #right-panel {
+                top: auto !important;
+                bottom: 12px !important;
+                left: 12px !important;
+                right: 12px !important;
+                width: auto !important;
+                max-width: none !important;
+                border-radius: 20px !important;
+                padding: 10px 14px 14px 14px !important;
+                gap: 10px !important;
+            }
+            .sheet-handle { display: block; }
         }
     </style>
 </head>
 <body>
     
-    <!-- KODE HTML ASLI MILIK ANDA TANPA ADA 1 DIV/ID PUN YANG DIUBAH -->
+    <!-- HALAMAN DEPAN DENGAN SIDE NAV -->
     <div id="page-landing">
-        <div class="landing-header">
-            <div class="logo-box">A52</div>
-            <div class="logo-text">ASIA 52 Inspection System</div>
-        </div>
-        <div class="landing-content">
-            <h2 class="landing-title">Product Inspection ASIA 52</h2>
-            <h3 style="margin-top: 20px; color: #2c3e50; font-size: 18px;">Product Inspection Library</h3>
-            
-            <input type="text" placeholder="Cari nama produk, kode..." style="width: 100%; padding: 12px; margin: 15px 0; border: 1px solid #ccc; border-radius: 4px; outline: none;">
+        <div class="landing-layout">
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-top">
+                    <div class="brand-row">
+                        <div class="brand-left" onclick="toggleSidebar()" title="Buka/Tutup Menu">
+                            <div class="logo-icon">A52</div>
+                            <div class="brand-text-wrap">
+                                <span class="brand-name">ASIA 52</span>
+                                <span class="brand-sub">3D CAD QC</span>
+                            </div>
+                        </div>
+                        <button class="btn-collapse" onclick="toggleSidebar()" title="Kecilkan Sidebar">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        </button>
+                    </div>
 
-            <div class="product-grid">
-                <!-- 9 Produk Awal -->
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 5 Liter Asia</h4><button class="btn-open" onclick="openDashboard('jerigen5_literAsia.STL', 'Jerigen 5 Liter Asia')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Jerigen Standard</h4><button class="btn-open" onclick="openDashboard('jerigen.stl', 'Jerigen Standard')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 1 Liter Lebar</h4><button class="btn-open" onclick="openDashboard('jer_1_liter_lebar.stl', 'Jerigen 1 Liter Lebar')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 0.5 Liter</h4><button class="btn-open" onclick="openDashboard('jerigen_05_liter.stl', 'Jerigen 0.5 Liter')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol 1 Liter Panjang</h4><button class="btn-open" onclick="openDashboard('botol_1_liter_panjang.stl', 'Botol 1 Liter Panjang')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol Pupuk 1 Liter</h4><button class="btn-open" onclick="openDashboard('botol_pupuk_1_liter.stl', 'Botol Pupuk 1 Liter')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol M 1000 MK</h4><button class="btn-open" onclick="openDashboard('botol_m_1000_mk.stl', 'Botol M 1000 MK')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Water Bottle</h4><button class="btn-open" onclick="openDashboard('waterbottle.stl', 'Water Bottle')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Cube Test</h4><button class="btn-open" onclick="openDashboard('cube.stl', 'Cube Test')">Open</button></div>
-                
-                <!-- 14 Produk Tengah -->
-                <div class="product-item"><h4 style="text-align:left;">Botol 300 cc</h4><button class="btn-open" onclick="openDashboard('botol_300_cc.stl', 'Botol 300 cc')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol 200 cc</h4><button class="btn-open" onclick="openDashboard('botol_200_cc.stl', 'Botol 200 cc')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol PET Sambal Jay's</h4><button class="btn-open" onclick="openDashboard('botol_pet_sambal_jays.stl', 'Botol PET Sambal Jays')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol 100 cc</h4><button class="btn-open" onclick="openDashboard('botol_100_cc.stl', 'Botol 100 cc')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">PET 250cc Barokah</h4><button class="btn-open" onclick="openDashboard('pet_250cc_barokah.stl', 'PET 250cc Barokah')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol 50 cc</h4><button class="btn-open" onclick="openDashboard('botol_50_cc.stl', 'Botol 50 cc')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol 10 cc</h4><button class="btn-open" onclick="openDashboard('botol_10_cc.stl', 'Botol 10 cc')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol M250</h4><button class="btn-open" onclick="openDashboard('botol_m250.stl', 'Botol M250')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol HDPE 100 cc NOK</h4><button class="btn-open" onclick="openDashboard('botol_hdpe_100_cc_nok.stl', 'Botol HDPE 100 cc NOK')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol 60 cc VICARIS</h4><button class="btn-open" onclick="openDashboard('botol_60_cc_vicaris.stl', 'Botol 60 cc VICARIS')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol Pupuk PET 50 ml</h4><button class="btn-open" onclick="openDashboard('botol_pupuk_pet_50_ml.stl', 'Botol Pupuk PET 50 ml')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol M500</h4><button class="btn-open" onclick="openDashboard('botol_m500.stl', 'Botol M500')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol M 100 cc</h4><button class="btn-open" onclick="openDashboard('botol_m_100_cc.stl', 'Botol M 100 cc')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol Kotak 1 kg</h4><button class="btn-open" onclick="openDashboard('botol_kotak_1_kg.stl', 'Botol Kotak 1 kg')">Open</button></div>
+                    <div>
+                        <div class="nav-section-label">Katalog</div>
+                        <nav class="nav-menu">
+                            <button class="nav-item active" onclick="setCategory('all', this, 'Semua Produk')">
+                                <div class="nav-item-left">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                    <span class="nav-text">Dashboard</span>
+                                </div>
+                                <span class="nav-badge" id="badge-all">32</span>
+                            </button>
+                            <button class="nav-item" onclick="setCategory('jerigen', this, 'Katalog Jerigen')">
+                                <div class="nav-item-left">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                                    <span class="nav-text">Jerigen</span>
+                                </div>
+                                <span class="nav-badge" id="badge-jerigen">9</span>
+                            </button>
+                            <button class="nav-item" onclick="setCategory('botol', this, 'Katalog Botol')">
+                                <div class="nav-item-left">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                    <span class="nav-text">Botol</span>
+                                </div>
+                                <span class="nav-badge" id="badge-botol">19</span>
+                            </button>
+                            <button class="nav-item" onclick="setCategory('tutup', this, 'Katalog Tutup')">
+                                <div class="nav-item-left">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle></svg>
+                                    <span class="nav-text">Tutup</span>
+                                </div>
+                                <span class="nav-badge" id="badge-tutup">1</span>
+                            </button>
+                            <button class="nav-item" onclick="setCategory('lainnya', this, 'Produk Lainnya')">
+                                <div class="nav-item-left">
+                                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                                    <span class="nav-text">Lainnya</span>
+                                </div>
+                                <span class="nav-badge" id="badge-lainnya">3</span>
+                            </button>
+                        </nav>
+                    </div>
+                </div>
 
-                <!-- 8 Produk Baru -->
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 5 Liter JR</h4><button class="btn-open" onclick="openDashboard('jerigen_5_liter_jr.stl', 'Jerigen 5 Liter JR')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 5 Liter Lebar MK</h4><button class="btn-open" onclick="openDashboard('jerigen_5_liter_lebar_mk.stl', 'Jerigen 5 Liter Lebar MK')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Trafic Cone With Hole</h4><button class="btn-open" onclick="openDashboard('trafic_cone_with_hole.stl', 'Trafic Cone With Hole')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Botol HDPE M1000 Petroka</h4><button class="btn-open" onclick="openDashboard('botol_hdpe_m1000_petroka.stl', 'Botol HDPE M1000 Petroka')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 4 Liter SOS</h4><button class="btn-open" onclick="openDashboard('jerigen_4_liter_sos_tempo.stl', 'Jerigen 4 Liter SOS')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 20 Liter</h4><button class="btn-open" onclick="openDashboard('jer_20_liter.stl', 'Jerigen 20 Liter')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Trafic Cone Blow</h4><button class="btn-open" onclick="openDashboard('trafic_cone_blow.stl', 'Trafic Cone Blow')">Open</button></div>
-                <div class="product-item"><h4 style="text-align:left;">Jerigen 30 Liter Chem</h4><button class="btn-open" onclick="openDashboard('jerigen_30_liter_chem.stl', 'Jerigen 30 Liter Chem')">Open</button></div>
-            </div>
+                <div class="sidebar-bottom">
+                    <div class="mode-row" onclick="toggleThemeFromRow()">
+                        <div class="mode-left">
+                            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                            <span class="mode-text" id="mode-label">Dark Mode</span>
+                        </div>
+                        <label class="switch-wrap" onclick="event.stopPropagation()">
+                            <input type="checkbox" id="theme-switch" onchange="toggleDarkMode(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <button class="btn-sidebar-action" onclick="toggleSidebar()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        <span>Lipat Menu</span>
+                    </button>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <div class="main-header">
+                    <div class="heading-wrap">
+                        <span class="eyebrow"><span class="live-dot"></span> Inspection Library</span>
+                        <h1 class="page-heading" id="page-title">Semua Produk</h1>
+                        <p class="page-sub" id="result-count">Menampilkan 32 model 3D CAD</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-wrap">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" id="search-input" placeholder="Cari produk atau .stl...">
+                        </div>
+                        <button class="btn-add-product" onclick="openAddModal()" title="Tambah Produk Baru">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>Tambah</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-strip">
+                    <div class="stat-card"><span class="stat-label">Total</span><span class="stat-value accent" id="stat-total">32</span></div>
+                    <div class="stat-card"><span class="stat-label">Tampil</span><span class="stat-value" id="stat-visible">32</span></div>
+                    <div class="stat-card"><span class="stat-label">Mode</span><span class="stat-value" id="stat-mode">Auto</span></div>
+                </div>
+
+                <div class="product-grid" id="product-grid">
+                    <!-- Tutup Botol -->
+                    <div class="product-item" data-cat="tutup" data-file="produk_baru.stl"><div class="item-meta"><span class="item-cat">Tutup</span><h4>Tutup Botol (Cap)</h4><span class="item-file">produk_baru.stl</span></div><button class="btn-open" onclick="launchModel('produk_baru.stl', 'Tutup Botol (Cap)', 'tutup')">Open</button></div>
+
+                    <!-- 9 Produk Awal -->
+                    <div class="product-item" data-cat="jerigen" data-file="jerigen5_literAsia.STL"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 5 Liter Asia</h4><span class="item-file">jerigen5_literAsia.STL</span></div><button class="btn-open" onclick="launchModel('jerigen5_literAsia.STL', 'Jerigen 5 Liter Asia', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="jerigen" data-file="jerigen.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen Standard</h4><span class="item-file">jerigen.stl</span></div><button class="btn-open" onclick="launchModel('jerigen.stl', 'Jerigen Standard', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="jerigen" data-file="jer_1_liter_lebar.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 1 Liter Lebar</h4><span class="item-file">jer_1_liter_lebar.stl</span></div><button class="btn-open" onclick="launchModel('jer_1_liter_lebar.stl', 'Jerigen 1 Liter Lebar', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="jerigen" data-file="jerigen_05_liter.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 0.5 Liter</h4><span class="item-file">jerigen_05_liter.stl</span></div><button class="btn-open" onclick="launchModel('jerigen_05_liter.stl', 'Jerigen 0.5 Liter', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_1_liter_panjang.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol 1 Liter Panjang</h4><span class="item-file">botol_1_liter_panjang.stl</span></div><button class="btn-open" onclick="launchModel('botol_1_liter_panjang.stl', 'Botol 1 Liter Panjang', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_pupuk_1_liter.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol Pupuk 1 Liter</h4><span class="item-file">botol_pupuk_1_liter.stl</span></div><button class="btn-open" onclick="launchModel('botol_pupuk_1_liter.stl', 'Botol Pupuk 1 Liter', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_m_1000_mk.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol M 1000 MK</h4><span class="item-file">botol_m_1000_mk.stl</span></div><button class="btn-open" onclick="launchModel('botol_m_1000_mk.stl', 'Botol M 1000 MK', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="waterbottle.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Water Bottle</h4><span class="item-file">waterbottle.stl</span></div><button class="btn-open" onclick="launchModel('waterbottle.stl', 'Water Bottle', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="lainnya" data-file="cube.stl"><div class="item-meta"><span class="item-cat">Lainnya</span><h4>Cube Test</h4><span class="item-file">cube.stl</span></div><button class="btn-open" onclick="launchModel('cube.stl', 'Cube Test', 'lainnya')">Open</button></div>
+                    
+                    <!-- 14 Produk Tengah -->
+                    <div class="product-item" data-cat="botol" data-file="botol_300_cc.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol 300 cc</h4><span class="item-file">botol_300_cc.stl</span></div><button class="btn-open" onclick="launchModel('botol_300_cc.stl', 'Botol 300 cc', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_200_cc.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol 200 cc</h4><span class="item-file">botol_200_cc.stl</span></div><button class="btn-open" onclick="launchModel('botol_200_cc.stl', 'Botol 200 cc', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_pet_sambal_jays.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol PET Sambal Jay's</h4><span class="item-file">botol_pet_sambal_jays.stl</span></div><button class="btn-open" onclick="launchModel('botol_pet_sambal_jays.stl', 'Botol PET Sambal Jays', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_100_cc.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol 100 cc</h4><span class="item-file">botol_100_cc.stl</span></div><button class="btn-open" onclick="launchModel('botol_100_cc.stl', 'Botol 100 cc', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="pet_250cc_barokah.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>PET 250cc Barokah</h4><span class="item-file">pet_250cc_barokah.stl</span></div><button class="btn-open" onclick="launchModel('pet_250cc_barokah.stl', 'PET 250cc Barokah', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_50_cc.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol 50 cc</h4><span class="item-file">botol_50_cc.stl</span></div><button class="btn-open" onclick="launchModel('botol_50_cc.stl', 'Botol 50 cc', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_10_cc.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol 10 cc</h4><span class="item-file">botol_10_cc.stl</span></div><button class="btn-open" onclick="launchModel('botol_10_cc.stl', 'Botol 10 cc', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_m250.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol M250</h4><span class="item-file">botol_m250.stl</span></div><button class="btn-open" onclick="launchModel('botol_m250.stl', 'Botol M250', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_hdpe_100_cc_nok.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol HDPE 100 cc NOK</h4><span class="item-file">botol_hdpe_100_cc_nok.stl</span></div><button class="btn-open" onclick="launchModel('botol_hdpe_100_cc_nok.stl', 'Botol HDPE 100 cc NOK', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_60_cc_vicaris.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol 60 cc VICARIS</h4><span class="item-file">botol_60_cc_vicaris.stl</span></div><button class="btn-open" onclick="launchModel('botol_60_cc_vicaris.stl', 'Botol 60 cc VICARIS', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_pupuk_pet_50_ml.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol Pupuk PET 50 ml</h4><span class="item-file">botol_pupuk_pet_50_ml.stl</span></div><button class="btn-open" onclick="launchModel('botol_pupuk_pet_50_ml.stl', 'Botol Pupuk PET 50 ml', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_m500.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol M500</h4><span class="item-file">botol_m500.stl</span></div><button class="btn-open" onclick="launchModel('botol_m500.stl', 'Botol M500', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_m_100_cc.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol M 100 cc</h4><span class="item-file">botol_m_100_cc.stl</span></div><button class="btn-open" onclick="launchModel('botol_m_100_cc.stl', 'Botol M 100 cc', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_kotak_1_kg.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol Kotak 1 kg</h4><span class="item-file">botol_kotak_1_kg.stl</span></div><button class="btn-open" onclick="launchModel('botol_kotak_1_kg.stl', 'Botol Kotak 1 kg', 'botol')">Open</button></div>
+
+                    <!-- 8 Produk Baru -->
+                    <div class="product-item" data-cat="jerigen" data-file="jerigen_5_liter_jr.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 5 Liter JR</h4><span class="item-file">jerigen_5_liter_jr.stl</span></div><button class="btn-open" onclick="launchModel('jerigen_5_liter_jr.stl', 'Jerigen 5 Liter JR', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="jerigen" data-file="jerigen_5_liter_lebar_mk.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 5 Liter Lebar MK</h4><span class="item-file">jerigen_5_liter_lebar_mk.stl</span></div><button class="btn-open" onclick="launchModel('jerigen_5_liter_lebar_mk.stl', 'Jerigen 5 Liter Lebar MK', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="lainnya" data-file="trafic_cone_with_hole.stl"><div class="item-meta"><span class="item-cat">Lainnya</span><h4>Trafic Cone With Hole</h4><span class="item-file">trafic_cone_with_hole.stl</span></div><button class="btn-open" onclick="launchModel('trafic_cone_with_hole.stl', 'Trafic Cone With Hole', 'lainnya')">Open</button></div>
+                    <div class="product-item" data-cat="botol" data-file="botol_hdpe_m1000_petroka.stl"><div class="item-meta"><span class="item-cat">Botol</span><h4>Botol HDPE M1000 Petroka</h4><span class="item-file">botol_hdpe_m1000_petroka.stl</span></div><button class="btn-open" onclick="launchModel('botol_hdpe_m1000_petroka.stl', 'Botol HDPE M1000 Petroka', 'botol')">Open</button></div>
+                    <div class="product-item" data-cat="jerigen" data-file="jerigen_4_liter_sos_tempo.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 4 Liter SOS</h4><span class="item-file">jerigen_4_liter_sos_tempo.stl</span></div><button class="btn-open" onclick="launchModel('jerigen_4_liter_sos_tempo.stl', 'Jerigen 4 Liter SOS', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="jerigen" data-file="jer_20_liter.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 20 Liter</h4><span class="item-file">jer_20_liter.stl</span></div><button class="btn-open" onclick="launchModel('jer_20_liter.stl', 'Jerigen 20 Liter', 'jerigen')">Open</button></div>
+                    <div class="product-item" data-cat="lainnya" data-file="trafic_cone_blow.stl"><div class="item-meta"><span class="item-cat">Lainnya</span><h4>Trafic Cone Blow</h4><span class="item-file">trafic_cone_blow.stl</span></div><button class="btn-open" onclick="launchModel('trafic_cone_blow.stl', 'Trafic Cone Blow', 'lainnya')">Open</button></div>
+                    <div class="product-item" data-cat="jerigen" data-file="jerigen_30_liter_chem.stl"><div class="item-meta"><span class="item-cat">Jerigen</span><h4>Jerigen 30 Liter Chem</h4><span class="item-file">jerigen_30_liter_chem.stl</span></div><button class="btn-open" onclick="launchModel('jerigen_30_liter_chem.stl', 'Jerigen 30 Liter Chem', 'jerigen')">Open</button></div>
+                </div>
+
+                <div id="empty-state">Produk tidak ditemukan. Coba kata kunci lain.</div>
+            </main>
         </div>
     </div>
 
-    <!-- TAMPILAN DASHBOARD -->
+    <!-- MODAL TAMBAH PRODUK -->
+    <div class="modal-overlay" id="add-product-modal" onclick="closeAddModal(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Tambah Produk Baru</h3>
+                <button class="btn-close-modal" onclick="closeAddModal()">×</button>
+            </div>
+            <form id="add-product-form" onsubmit="saveNewProduct(event)">
+                <div class="form-group">
+                    <label class="form-label" for="new-prod-name">Nama Produk</label>
+                    <input type="text" id="new-prod-name" class="form-control" placeholder="Contoh: Tutup Botol 28mm" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="new-prod-cat">Kategori (Menentukan Mode Ukur)</label>
+                    <select id="new-prod-cat" class="form-control">
+                        <option value="jerigen">Jerigen (P, L, T + Handle + Drat)</option>
+                        <option value="botol">Botol (Ø Body / P, L + Tinggi)</option>
+                        <option value="tutup">Tutup Botol (Ø Luar & Ø Dalam saja)</option>
+                        <option value="lainnya">Lainnya (Standar P, L, T)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="new-prod-file">Nama File STL</label>
+                    <input type="text" id="new-prod-file" class="form-control" placeholder="Contoh: produk_baru.stl" required>
+                    <p class="form-hint">Pastikan file .stl sudah ditaruh di folder <b>assets/models/</b> sesuai ejaan huruf besar/kecilnya.</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeAddModal()">Batal</button>
+                    <button type="submit" class="btn-save">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TAMPILAN DALAM 3D VIEWER -->
     <div id="page-dashboard">
-        <div id="loading-overlay">Memuat Model...</div>
+        <div id="loading-overlay">Memuat Model 3D...</div>
         
         <div id="ui-layer">
-            
-            <div class="top-nav interactive">
-                <button class="btn-nav bg-red" onclick="closeDashboard()">Kembali</button>
-                <button class="btn-nav bg-blue" onclick="resetView()">Reset Posisi</button>
+            <!-- Header 1 Baris -->
+            <div class="viewer-topbar">
+                <div class="top-nav interactive">
+                    <button class="btn-nav bg-red" onclick="closeDashboard()">← Kembali</button>
+                    <button class="btn-nav bg-blue" onclick="resetView()">Reset</button>
+                    <button id="toggle-left-btn" class="btn-nav bg-info" onclick="toggleLeftPanel()">Info: ON</button>
+                </div>
+                <div class="top-right-group interactive">
+                    <button id="toggle-labels-btn" class="btn-top-pill active-pill" onclick="toggleLabels()">Ukur: ON</button>
+                    <button id="toggle-right-btn" class="btn-top-pill" onclick="toggleRightPanel()">Tools</button>
+                </div>
             </div>
             
-            <button id="toggle-left-btn" class="btn-toggle left-toggle interactive" onclick="toggleLeftPanel()">Hide Info</button>
-            
-            <div id="left-panel" class="floating-panel left-panel interactive">
-                <h4>Inspection Summary</h4>
-                <div id="ui-model-name" class="model-name">Nama Model</div>
-                <div id="ui-model-file" class="model-file">file.stl</div>
-                <hr>
-                <div class="dim-title">DIMENSI (Garis Ukur)</div>
-                <div id="main-dims" class="dim-values"></div>
-            </div>
-            
-            <button id="toggle-right-btn" class="btn-toggle right-toggle interactive" onclick="toggleRightPanel()">Hide Tools</button>
-            
-            <div id="right-panel" class="floating-panel right-panel interactive">
-                
-                <div class="dim-title" style="margin-bottom:6px;">WARNA BODY</div>
-                <input type="color" id="color-picker" onchange="applyColor(this.value)" title="Pilih Warna Body">
-                <button class="btn-sm bg-gray" style="margin-bottom:10px;" onclick="applyColor('#ffffff')">Reset Putih</button>
-                
-                <hr style="border:none; border-top:1px solid #eee; margin: 8px 0;">
-
-                <div class="dim-title" style="margin-bottom:6px;">TUTUP BOTOL / JERIGEN</div>
-                <label class="toggle-cap-label">
-                    <input type="checkbox" id="toggle-cap" onchange="toggleCap(this.checked)"> 
-                    <span>Pasang Tutup</span>
-                </label>
-
-                <div id="cap-color-control" style="display:none; margin-top:8px;">
-                    <div class="dim-title" style="margin-bottom:4px;">WARNA TUTUP</div>
-                    <input type="color" id="cap-color-picker" value="#e74c3c" onchange="applyCapColor(this.value)" title="Pilih Warna Custom">
-                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; margin-top: 5px;">
-                        <button class="btn-sm bg-red" style="padding:4px 0;" onclick="applyCapColor('#e74c3c')" title="Merah">Merah</button>
-                        <button class="btn-sm bg-blue" style="padding:4px 0;" onclick="applyCapColor('#2980b9')" title="Biru">Biru</button>
-                        <button class="btn-sm bg-green" style="padding:4px 0;" onclick="applyCapColor('#27ae60')" title="Hijau">Hijau</button>
+            <!-- Panel Tools -->
+            <div id="right-panel" class="floating-panel right-panel interactive" style="display:none;">
+                <div class="sheet-handle"></div>
+                <div class="dim-title">WARNA BODY</div>
+                <div class="tool-group">
+                    <div style="display:flex; align-items:center; gap:7px;">
+                        <input type="color" id="color-picker" value="#ffffff" oninput="syncBodyHex(this.value)" onchange="syncBodyHex(this.value)" title="Pilih Warna Body">
+                        <span class="hex-pill" id="body-hex-label">#FFFFFF</span>
+                    </div>
+                    <div class="swatch-row">
+                        <button class="swatch-btn" style="background:#ffffff;" onclick="syncBodyHex('#ffffff')" title="Putih"></button>
+                        <button class="swatch-btn" style="background:#0284c7;" onclick="syncBodyHex('#0284c7')" title="Biru"></button>
+                        <button class="swatch-btn" style="background:#cbd5e1;" onclick="syncBodyHex('#cbd5e1')" title="Abu"></button>
+                        <button class="swatch-btn" style="background:#f59e0b;" onclick="syncBodyHex('#f59e0b')" title="Kuning"></button>
                     </div>
                 </div>
+
+                <!-- Opacity Body -->
+                <div class="slider-section">
+                    <div class="slider-header">
+                        <span class="dim-title">OPACITY BODY</span>
+                        <span class="slider-val" id="opacity-label">100%</span>
+                    </div>
+                    <input type="range" id="opacity-slider" class="cad-range" min="10" max="100" value="100" oninput="applyOpacity(this.value)">
+                </div>
+
+                <!-- Simulasi Isi Air / Minyak -->
+                <div id="liquid-section" class="liquid-section">
+                    <hr>
+                    <div class="dim-title">SIMULASI ISI</div>
+                    <div class="liquid-btn-group">
+                        <button type="button" class="liquid-btn active" data-liquid="none" onclick="setLiquidType('none')">Kosong</button>
+                        <button type="button" class="liquid-btn" data-liquid="air" onclick="setLiquidType('air')">Air</button>
+                        <button type="button" class="liquid-btn" data-liquid="minyak" onclick="setLiquidType('minyak')">Minyak</button>
+                    </div>
+                    <div id="liquid-level-wrap" class="slider-section" style="display:none;">
+                        <div class="slider-header">
+                            <span class="dim-title">LEVEL ISI</span>
+                            <span class="slider-val" id="liquid-level-label">75%</span>
+                        </div>
+                        <input type="range" id="liquid-level-slider" class="cad-range" min="10" max="100" value="75" oninput="updateLiquidLevel(this.value)">
+                    </div>
+                </div>
+                
+                <hr>
+
+                <div class="cap-row">
+                    <label class="toggle-cap-label">
+                        <input type="checkbox" id="toggle-cap" onchange="toggleCap(this.checked)"> 
+                        <span>Pasang Tutup</span>
+                    </label>
+                    <div id="cap-color-control" style="display:none;">
+                        <div class="dim-title">WARNA TUTUP</div>
+                        <div style="display:flex; gap: 6px; align-items:center;">
+                            <input type="color" id="cap-color-picker" value="#e74c3c" onchange="applyCapColor(this.value)" title="Pilih Warna Custom">
+                            <button class="btn-sm bg-red" onclick="applyCapColor('#e74c3c')" title="Merah">Merah</button>
+                            <button class="btn-sm bg-blue" onclick="applyCapColor('#2980b9')" title="Biru">Biru</button>
+                            <button class="btn-sm bg-green" onclick="applyCapColor('#27ae60')" title="Hijau">Hijau</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-show-manual-tuner">Atur Posisi Tutup</button>
+            </div>
+
+            <!-- Panel Info & Dimensi Bawah -->
+            <div id="left-panel" class="floating-panel left-panel interactive">
+                <h4>Inspection Summary</h4>
+                <div class="info-top-row">
+                    <div id="ui-model-name" class="model-name">Nama Model</div>
+                    <div id="ui-model-file" class="model-file">file.stl</div>
+                </div>
+                <hr>
+                <div class="dim-title">DIMENSI</div>
+                <div id="main-dims" class="dim-values"></div>
             </div>
         </div>
 
@@ -374,5 +660,387 @@
     </div>
 
     <script src="app.js"></script>
+    <script>
+        let activeCategory = 'all';
+        const STORAGE_KEY = 'asia52_custom_products';
+        const sidebar = document.getElementById('sidebar');
+        const searchInput = document.getElementById('search-input');
+        const productGrid = document.getElementById('product-grid');
+        const resultCount = document.getElementById('result-count');
+        const emptyState = document.getElementById('empty-state');
+        const pageTitle = document.getElementById('page-title');
+        const themeSwitch = document.getElementById('theme-switch');
+        const modeLabel = document.getElementById('mode-label');
+        const addModal = document.getElementById('add-product-modal');
+        const addForm = document.getElementById('add-product-form');
+
+        if (window.innerWidth < 768) {
+            sidebar.classList.add('collapsed');
+        }
+
+        function launchModel(file, name, cat) {
+            const hexLabel = document.getElementById('body-hex-label');
+            if (hexLabel) hexLabel.textContent = '#FFFFFF';
+
+            const rightPanel = document.getElementById('right-panel');
+            const rightBtn = document.getElementById('toggle-right-btn');
+            const leftPanel = document.getElementById('left-panel');
+            const leftBtn = document.getElementById('toggle-left-btn');
+
+            rightPanel.style.display = 'none';
+            rightBtn.innerText = 'Tools';
+            rightBtn.classList.remove('active-pill');
+            leftPanel.style.display = 'flex';
+            if (leftBtn) leftBtn.innerText = 'Info: ON';
+
+            openDashboard(file, name, cat);
+
+            setTimeout(() => {
+                const tunerBtn = document.getElementById('btn-show-manual-tuner');
+                if (tunerBtn) {
+                    tunerBtn.onclick = function() {
+                        rightPanel.style.display = 'none';
+                        rightBtn.innerText = 'Tools';
+                        rightBtn.classList.remove('active-pill');
+                        leftPanel.style.display = 'none';
+                        if (leftBtn) leftBtn.innerText = 'Info: OFF';
+                        toggleUserManualTuner();
+                    };
+                }
+            }, 200);
+        }
+
+        function syncBodyHex(hex) {
+            applyColor(hex);
+            const label = document.getElementById('body-hex-label');
+            if (label) label.textContent = hex.toUpperCase();
+        }
+
+        // =================================================================
+        // MESIN AUTO-PREVIEW 3D THUMBNAIL
+        // =================================================================
+        const thumbCache = new Map();
+        const thumbQueue = [];
+        let isRenderingThumb = false;
+        let thumbRenderer = null, thumbScene = null, thumbCamera = null, thumbLoader = null;
+        const rotModelsThumb = ['jerigen.stl', 'waterbottle.stl', 'cube.stl', 'botol_300_cc.stl', 'botol_200_cc.stl', 'botol_100_cc.stl', 'botol_50_cc.stl', 'botol_60_cc_vicaris.stl'];
+
+        function initThumbEngine() {
+            if (thumbRenderer) return;
+            thumbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+            thumbRenderer.setSize(96, 96);
+            thumbScene = new THREE.Scene();
+            thumbCamera = new THREE.PerspectiveCamera(40, 1, 0.1, 3000);
+
+            const amb = new THREE.AmbientLight(0xffffff, 0.72);
+            const dir1 = new THREE.DirectionalLight(0xffffff, 0.85);
+            dir1.position.set(150, 260, 220);
+            const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+            dir2.position.set(-150, -80, -120);
+            thumbScene.add(amb, dir1, dir2);
+
+            thumbLoader = new THREE.STLLoader();
+        }
+
+        function processThumbQueue() {
+            if (isRenderingThumb || thumbQueue.length === 0) return;
+            isRenderingThumb = true;
+            const job = thumbQueue.shift();
+
+            if (thumbCache.has(job.file)) {
+                applyThumbImage(job.el, thumbCache.get(job.file));
+                isRenderingThumb = false;
+                processThumbQueue();
+                return;
+            }
+
+            initThumbEngine();
+            thumbLoader.load(
+                encodeURI('models/' + job.file),
+                function (geometry) {
+                    geometry.computeBoundingBox();
+                    const center = new THREE.Vector3();
+                    geometry.boundingBox.getCenter(center);
+                    geometry.translate(-center.x, -center.y, -center.z);
+
+                    const mat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.08 });
+                    const mesh = new THREE.Mesh(geometry, mat);
+
+                    if (rotModelsThumb.includes(job.file)) {
+                        mesh.rotation.x = -Math.PI / 2;
+                    } else if (job.cat === 'tutup') {
+                        const rawSize = new THREE.Vector3();
+                        geometry.boundingBox.getSize(rawSize);
+                        if (rawSize.z < rawSize.x * 0.85 && rawSize.z < rawSize.y * 0.85) {
+                            mesh.rotation.x = -Math.PI / 2;
+                        }
+                    }
+
+                    thumbScene.add(mesh);
+                    mesh.updateMatrixWorld(true);
+
+                    const box = new THREE.Box3().setFromObject(mesh);
+                    const size = new THREE.Vector3();
+                    box.getSize(size);
+                    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+
+                    thumbCamera.position.set(maxDim * 0.95, maxDim * 0.72, maxDim * 1.45);
+                    thumbCamera.lookAt(0, 0, 0);
+                    thumbRenderer.render(thumbScene, thumbCamera);
+
+                    const dataUrl = thumbRenderer.domElement.toDataURL('image/png');
+                    thumbCache.set(job.file, dataUrl);
+                    applyThumbImage(job.el, dataUrl);
+
+                    thumbScene.remove(mesh);
+                    geometry.dispose();
+                    mat.dispose();
+
+                    isRenderingThumb = false;
+                    setTimeout(processThumbQueue, 20);
+                },
+                undefined,
+                function () {
+                    isRenderingThumb = false;
+                    setTimeout(processThumbQueue, 20);
+                }
+            );
+        }
+
+        function applyThumbImage(thumbEl, dataUrl) {
+            if (!thumbEl) return;
+            thumbEl.innerHTML = `<img src="${dataUrl}" alt="3D Preview">`;
+        }
+
+        const thumbObserver = ('IntersectionObserver' in window)
+            ? new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const card = entry.target;
+                        thumbObserver.unobserve(card);
+                        queueCardThumb(card);
+                    }
+                });
+            }, { rootMargin: '120px' })
+            : null;
+
+        function queueCardThumb(card) {
+            const file = card.getAttribute('data-file');
+            const cat = card.getAttribute('data-cat') || 'lainnya';
+            const thumbEl = card.querySelector('.item-thumb');
+            if (!file || !thumbEl || thumbEl.getAttribute('data-queued') === '1') return;
+            thumbEl.setAttribute('data-queued', '1');
+
+            if (thumbCache.has(file)) {
+                applyThumbImage(thumbEl, thumbCache.get(file));
+            } else {
+                thumbQueue.push({ file, cat, el: thumbEl });
+                processThumbQueue();
+            }
+        }
+
+        function observeCardForThumb(card) {
+            if (thumbObserver) thumbObserver.observe(card);
+            else queueCardThumb(card);
+        }
+
+        function getPlaceholderSVG() {
+            return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.45;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>`;
+        }
+
+        function enhanceStaticCards() {
+            document.querySelectorAll('#product-grid .product-item').forEach(card => {
+                if (!card.querySelector('.item-thumb')) {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'item-thumb';
+                    thumb.innerHTML = getPlaceholderSVG();
+                    card.prepend(thumb);
+                }
+                observeCardForThumb(card);
+            });
+        }
+
+        function toggleSidebar() { sidebar.classList.toggle('collapsed'); }
+        function toggleDarkMode(isDark) {
+            document.body.classList.toggle('dark-mode', isDark);
+            modeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        }
+        function toggleThemeFromRow() {
+            themeSwitch.checked = !themeSwitch.checked;
+            toggleDarkMode(themeSwitch.checked);
+        }
+
+        function getCategoryLabel(cat) {
+            if (cat === 'jerigen') return 'Jerigen';
+            if (cat === 'botol') return 'Botol';
+            if (cat === 'tutup') return 'Tutup';
+            return 'Lainnya';
+        }
+
+        function getModeLabel(cat) {
+            if (cat === 'jerigen') return 'P·L·T';
+            if (cat === 'botol') return 'Ø·T';
+            if (cat === 'tutup') return 'OD·ID';
+            if (cat === 'lainnya') return 'Std';
+            return 'Auto';
+        }
+
+        function createProductCard(prod) {
+            const div = document.createElement('div');
+            div.className = 'product-item';
+            div.setAttribute('data-cat', prod.cat);
+            div.setAttribute('data-id', prod.id);
+            div.setAttribute('data-file', prod.file);
+
+            const thumb = document.createElement('div');
+            thumb.className = 'item-thumb';
+            thumb.innerHTML = getPlaceholderSVG();
+
+            const meta = document.createElement('div');
+            meta.className = 'item-meta';
+
+            const catSpan = document.createElement('span');
+            catSpan.className = 'item-cat';
+            catSpan.textContent = getCategoryLabel(prod.cat);
+
+            const h4 = document.createElement('h4');
+            h4.textContent = prod.name;
+
+            const fileSpan = document.createElement('span');
+            fileSpan.className = 'item-file';
+            fileSpan.textContent = prod.file;
+
+            meta.appendChild(catSpan);
+            meta.appendChild(h4);
+            meta.appendChild(fileSpan);
+
+            const actions = document.createElement('div');
+            actions.className = 'card-actions';
+
+            const btnDel = document.createElement('button');
+            btnDel.className = 'btn-delete-custom';
+            btnDel.title = 'Hapus Produk';
+            btnDel.innerHTML = '×';
+            btnDel.onclick = function() { deleteCustomProduct(prod.id); };
+
+            const btnOpen = document.createElement('button');
+            btnOpen.className = 'btn-open';
+            btnOpen.textContent = 'Open';
+            btnOpen.onclick = function() { launchModel(prod.file, prod.name, prod.cat); };
+
+            actions.appendChild(btnDel);
+            actions.appendChild(btnOpen);
+
+            div.appendChild(thumb);
+            div.appendChild(meta);
+            div.appendChild(actions);
+            return div;
+        }
+
+        function loadCustomProducts() {
+            enhanceStaticCards();
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                saved.forEach(prod => {
+                    const card = createProductCard(prod);
+                    productGrid.prepend(card);
+                    observeCardForThumb(card);
+                });
+            } catch (e) {}
+            updateBadges();
+            filterProducts();
+        }
+
+        function updateBadges() {
+            const items = document.querySelectorAll('#product-grid .product-item');
+            let counts = { all: 0, jerigen: 0, botol: 0, tutup: 0, lainnya: 0 };
+            items.forEach(item => {
+                counts.all++;
+                const c = item.getAttribute('data-cat');
+                if (counts[c] !== undefined) counts[c]++;
+            });
+            document.getElementById('badge-all').textContent = counts.all;
+            document.getElementById('badge-jerigen').textContent = counts.jerigen;
+            document.getElementById('badge-botol').textContent = counts.botol;
+            document.getElementById('badge-tutup').textContent = counts.tutup;
+            document.getElementById('badge-lainnya').textContent = counts.lainnya;
+            document.getElementById('stat-total').textContent = counts.all;
+        }
+
+        function openAddModal() {
+            addModal.classList.add('show');
+            document.getElementById('new-prod-name').focus();
+        }
+        function closeAddModal() {
+            addModal.classList.remove('show');
+            addForm.reset();
+        }
+
+        function saveNewProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-prod-name').value.trim();
+            const cat = document.getElementById('new-prod-cat').value;
+            let file = document.getElementById('new-prod-file').value.trim();
+            if (!name || !file) return;
+            if (!file.toLowerCase().endsWith('.stl')) file += '.stl';
+
+            const newProd = { id: 'custom_' + Date.now(), name: name, cat: cat, file: file };
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            saved.push(newProd);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+
+            const card = createProductCard(newProd);
+            productGrid.prepend(card);
+            observeCardForThumb(card);
+            updateBadges();
+            filterProducts();
+            closeAddModal();
+        }
+
+        function deleteCustomProduct(id) {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            const updated = saved.filter(p => p.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+
+            const el = productGrid.querySelector(`.product-item[data-id="${id}"]`);
+            if (el) el.remove();
+            updateBadges();
+            filterProducts();
+        }
+
+        function filterProducts() {
+            const query = searchInput.value.toLowerCase().trim();
+            const items = document.querySelectorAll('#product-grid .product-item');
+            let visible = 0;
+            items.forEach(item => {
+                const name = item.querySelector('h4').textContent.toLowerCase();
+                const file = (item.getAttribute('data-file') || '').toLowerCase();
+                const cat = item.getAttribute('data-cat');
+                const matchSearch = name.includes(query) || file.includes(query);
+                const matchCat = activeCategory === 'all' || cat === activeCategory;
+                if (matchSearch && matchCat) {
+                    item.style.setProperty('display', 'flex', 'important');
+                    visible++;
+                } else {
+                    item.style.setProperty('display', 'none', 'important');
+                }
+            });
+            resultCount.textContent = `Menampilkan ${visible} model 3D CAD`;
+            document.getElementById('stat-visible').textContent = visible;
+            document.getElementById('stat-mode').textContent = getModeLabel(activeCategory);
+            emptyState.style.display = visible === 0 ? 'block' : 'none';
+        }
+
+        function setCategory(cat, btn, title) {
+            activeCategory = cat;
+            pageTitle.textContent = title;
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterProducts();
+        }
+
+        searchInput.addEventListener('input', filterProducts);
+        loadCustomProducts();
+    </script>
 </body>
 </html>
